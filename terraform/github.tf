@@ -32,6 +32,7 @@ resource "github_actions_repository_permissions" "this" {
       "anchore/sbom-action/*",
       "gitleaks/gitleaks-action@*",
       "aquasecurity/trivy-action@*",
+      "aquasecurity/setup-trivy@*",
     ]
   }
 }
