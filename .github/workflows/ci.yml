@@ -71,9 +71,12 @@ jobs:
           cd app && pytest -q
 
       # Gate 4: build locally, then scan BEFORE anything is pushed
+      # QEMU enables building the arm64 variant on an amd64 runner.
+      - uses: docker/setup-qemu-action@v3
+
       - uses: docker/setup-buildx-action@v3
 
-      - name: Build image (local)
+      - name: Build image (local, amd64)
         uses: docker/build-push-action@v6
         with:
           context: ./app
@@ -101,13 +104,15 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Push image
+      # Multi-arch image so it runs on both x86 servers and Apple Silicon / ARM nodes.
+      - name: Push image (multi-arch)
         id: push
         if: github.ref == 'refs/heads/main'
         uses: docker/build-push-action@v6
         with:
           context: ./app
           push: true
+          platforms: linux/amd64,linux/arm64
           tags: ${{ env.IMAGE }}:${{ github.sha }}
           build-args: GIT_COMMIT=${{ github.sha }}
           cache-from: type=gha
