@@ -11,13 +11,12 @@ terraform/kubeconfig
 __pycache__/
 *.pyc
 .pytest_cache/
+.venv/
+venv/
+
+# macOS
+.DS_Store
 
 # Local
 .env
 sbom.cdx.json
-# macOS
-.DS_Store
-
-# Python virtual environments
-.venv/
-venv/
