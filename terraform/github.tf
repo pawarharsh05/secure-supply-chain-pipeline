@@ -22,6 +22,7 @@ resource "github_repository" "pipeline" {
 resource "github_actions_repository_permissions" "this" {
   repository      = github_repository.pipeline.name
   allowed_actions = "selected"
+  sha_pinning_required = true
 
   allowed_actions_config {
     github_owned_allowed = true
