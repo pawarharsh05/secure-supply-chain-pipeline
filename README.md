@@ -80,6 +80,38 @@ cosign verify \
   ghcr.io/<owner>/secure-supply-chain-pipeline/demo-app@sha256:<digest>
 ```
 
+## Run CI checks locally
+
+Run these checks from the repository root before pushing changes. Docker and the Trivy CLI must
+already be installed; the Python tools can be installed in an isolated virtual environment.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r app/requirements.txt pytest semgrep checkov
+
+# Unit tests
+(cd app && pytest -q)
+
+# Static application analysis and infrastructure-as-code scan
+semgrep scan --config auto --error app/
+checkov -d terraform --quiet --compact --soft-fail
+
+# Build and scan the container image locally
+docker build \
+  --build-arg GIT_COMMIT="$(git rev-parse HEAD)" \
+  -t demo-app:local ./app
+trivy image --severity CRITICAL --exit-code 1 --ignore-unfixed demo-app:local
+```
+
+The Checkov command uses `--soft-fail` to match the current workflow: findings are reported but do
+not fail that job. Remove the flag when you want local findings to return a failing exit code.
+
+The GitHub Actions workflow also runs Gitleaks against the full Git history. On pushes to `main`,
+it publishes the image to GHCR, generates a CycloneDX SBOM, and signs and attests the immutable
+image digest with Cosign. Those release steps are intentionally not part of the local preflight.
+
 ## Cleanup
 
 ```bash
