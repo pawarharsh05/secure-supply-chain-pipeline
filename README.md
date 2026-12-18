@@ -32,6 +32,10 @@ flowchart LR
 | `scripts/` | Action pinning and the admission demo |
 | `docs/threat-model.md` | Threats, controls and lessons learned |
 
+The demo API exposes `GET /health` for health checks and `GET /version` for the build commit.
+The image build injects the Git commit SHA through `GIT_COMMIT`; local runs without build metadata
+return `unknown`.
+
 ## Prerequisites
 
 Terraform >= 1.6, Docker, kubectl, git, and a GitHub personal access token with the `repo` scope.
