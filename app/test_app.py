@@ -28,3 +28,14 @@ def test_version_uses_unknown_when_build_metadata_is_missing(monkeypatch):
 
     assert response.status_code == 200
     assert response.get_json() == {"commit": "unknown"}
+
+
+def test_all_routes_return_security_headers():
+    client = app.test_client()
+
+    for path in ("/", "/health", "/version"):
+        response = client.get(path)
+
+        assert response.headers["X-Content-Type-Options"] == "nosniff"
+        assert response.headers["Referrer-Policy"] == "no-referrer"
+        assert response.headers["Cache-Control"] == "no-store"
