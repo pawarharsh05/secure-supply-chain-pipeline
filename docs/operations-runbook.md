@@ -19,9 +19,9 @@ terraform plan
 terraform apply
 ```
 
-Review the plan before applying it. The Terraform configuration creates or manages GitHub
-repository controls and the local kind/Kyverno environment. Enable branch protection only after
-the `main` branch and required workflow checks exist:
+Review the plan before applying it. The Terraform configuration manages GitHub repository controls
+and the local kind/Kyverno environment. Enable branch protection only after the `main` branch and
+required workflow checks exist:
 
 ```bash
 terraform apply -var enable_branch_protection=true
@@ -59,14 +59,12 @@ scripts/demo.sh <github-owner> <signed-image-reference-with-digest>
 The signed image should be admitted by Kyverno. The script then attempts to deploy an unsigned
 image in the same GHCR namespace; the policy should reject it.
 
-## Cleanup
+## Cleanup warning
 
-Destroy only the demo infrastructure when it is no longer needed:
+The Terraform configuration manages both local demonstration infrastructure and GitHub repository
+resources. A full `terraform destroy` removes every resource tracked in the active workspace; this
+can include the GitHub repository and its settings, not just the kind cluster.
 
-```bash
-cd terraform
-terraform destroy
-```
-
-Review the destroy plan before confirming. Terraform state and repository configuration are
-separate concerns; destroying the demo cluster does not remove the GitHub repository itself.
+Before any destroy operation, inspect the complete plan and confirm exactly which resources are in
+state. Do not use a full destroy merely to remove the local cluster when the repository is still
+managed by that state. Keep a secure backup of state before making lifecycle changes.
