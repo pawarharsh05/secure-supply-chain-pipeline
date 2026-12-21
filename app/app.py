@@ -1,9 +1,18 @@
-"""Minimal Flask service used as the demo workload for the supply chain pipeline."""
+""""Minimal Flask service used as the demo workload for the supply chain pipeline.""""
 import os
 
 from flask import Flask, jsonify
 
 app = Flask(__name__)
+
+
+@app.after_request
+def apply_security_headers(response):
+    """Apply safe defaults to every API response."""
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @app.get("/")
