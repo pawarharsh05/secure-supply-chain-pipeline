@@ -36,6 +36,15 @@ The demo API exposes `GET /health` for health checks and `GET /version` for the 
 The image build injects the Git commit SHA through `GIT_COMMIT`; local runs without build metadata
 return `unknown`.
 
+## Security and project documentation
+
+- [Security policy](SECURITY.md) — private vulnerability reporting and credential handling.
+- [Contributing guide](CONTRIBUTING.md) — local checks and pull-request expectations.
+- [Operations runbook](docs/operations-runbook.md) — Terraform lifecycle, release, admission demo, and cleanup.
+- [SBOM verification](docs/sbom-verification.md) — inspect the CycloneDX inventory and verify the attestation.
+- [Admission policy](docs/admission-policy.md) — trusted workflow identity and Kyverno behavior.
+- [Threat model](docs/threat-model.md) — threats, controls, and known limitations.
+
 ## Prerequisites
 
 Terraform >= 1.6, Docker, kubectl, git, and a GitHub personal access token with the `repo` scope.
