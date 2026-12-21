@@ -1,4 +1,4 @@
-""""Minimal Flask service used as the demo workload for the supply chain pipeline.""""
+"""Minimal Flask service used as the demo workload for the supply chain pipeline."""
 import os
 
 from flask import Flask, jsonify
