@@ -1,0 +1,4 @@
+# Route changes to security-sensitive configuration to the repository maintainer.
+/.github/workflows/ @pawarharsh05
+/terraform/ @pawarharsh05
+/app/Dockerfile @pawarharsh05
