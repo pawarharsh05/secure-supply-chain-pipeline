@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+# Avoid redundant concurrent PR checks while allowing main-branch runs to finish.
+concurrency:
+  group: secure-pipeline-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Deny everything by default; each job requests only what it needs.
 permissions: {}
@@ -12,6 +18,7 @@ jobs:
   terraform-scan:
     name: terraform-scan
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -32,6 +39,7 @@ jobs:
   security-and-build:
     name: security-and-build
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     permissions:
       contents: read
       packages: write   # push to GHCR
