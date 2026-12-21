@@ -125,8 +125,9 @@ The GitHub Actions workflow also runs Gitleaks against the full Git history. On 
 it publishes the image to GHCR, generates a CycloneDX SBOM, and signs and attests the immutable
 image digest with Cosign. Those release steps are intentionally not part of the local preflight.
 
-## Cleanup
+## Cleanup warning
 
-```bash
-cd terraform && terraform destroy
-```
+The Terraform configuration can manage the GitHub repository as well as the local kind/Kyverno
+environment. A full `terraform destroy` removes all resources tracked by the active workspace and
+may delete the GitHub repository and its settings. Review the complete destroy plan before
+confirming; do not treat it as a cluster-only cleanup command. See [the operations runbook](docs/operations-runbook.md).
