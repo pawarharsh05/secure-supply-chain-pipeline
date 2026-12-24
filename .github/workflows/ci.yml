@@ -44,15 +44,12 @@ jobs:
     permissions:
       contents: read
     env:
-      REGISTRY: ghcr.io
+      IMAGE: ghcr.io/pawarharsh05/secure-supply-chain-pipeline/demo-app
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
           persist-credentials: false
-
-      - name: Compute image name
-        run: echo "IMAGE=${REGISTRY}/${GITHUB_REPOSITORY,,}/demo-app" >> "$GITHUB_ENV"
 
       - name: Gitleaks
         uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
@@ -104,9 +101,6 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-
-      - name: Compute image name
-        run: echo "IMAGE=${REGISTRY}/${GITHUB_REPOSITORY,,}/demo-app" >> "$GITHUB_ENV"
 
       - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
 
