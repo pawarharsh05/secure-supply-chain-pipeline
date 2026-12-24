@@ -96,6 +96,7 @@ jobs:
       packages: write
       id-token: write
     env:
+      IMAGE: ghcr.io/pawarharsh05/secure-supply-chain-pipeline/demo-app
       REGISTRY: ghcr.io
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
