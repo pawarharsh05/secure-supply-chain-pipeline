@@ -8,9 +8,12 @@
 | 4 | Vulnerable dependency or base image | Image scan, build fails on CRITICAL | Trivy |
 | 5 | Unknown image contents | SBOM generated and attested per image | Syft (anchore/sbom-action), Cosign attest |
 | 6 | Tampered or unofficial image reaches the cluster | Keyless signing in CI, signature verified at admission | Cosign, Sigstore, Kyverno |
-| 7 | Over-privileged CI token | `permissions: {}` by default, least privilege per job | GitHub Actions |
-| 8 | Insecure infrastructure code | IaC scanning in CI | Checkov |
+| 7 | Over-privileged CI token | `permissions: {}` by default; pull-request validation has read-only permissions; release permissions are isolated | GitHub Actions |
+| 8 | Insecure infrastructure code | IaC scanning in CI and validated Terraform inputs | Checkov, Terraform |
 | 9 | Direct pushes to main | Branch protection with required status checks | Terraform `github_branch_protection` |
+| 10 | Untraceable application request | Server-generated per-request correlation identifier | Flask `X-Request-ID` response header |
+| 11 | Traffic routed to an unready application | Separate readiness endpoint and container liveness check | Flask, Docker, Kubernetes |
+| 12 | Container image contains local credentials or developer files | Build-context deny list for environment files, keys, state, and local environments | Docker |
 
 ## Lessons from the March 2026 Trivy incident
 
@@ -27,3 +30,5 @@ including re-pointed version tags. Consequences for this project:
 - The demo cluster is local (kind), not a production cluster.
 - Keyless signing relies on the public Sigstore infrastructure (Fulcio, Rekor).
 - Trivy only reports known CVEs; zero-days are not detected.
+- The readiness endpoint currently checks only that the Flask process can serve HTTP; add dependency-specific checks before introducing external services.
+- Request IDs are returned to clients but are not persisted by this demo because access logging and log aggregation are environment-specific.
