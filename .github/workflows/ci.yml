@@ -147,4 +147,5 @@ jobs:
             "${IMAGE}@${{ steps.push.outputs.digest }}"
 
       - name: Print signed image reference
-        run: echo "Signed image: ${IMAGE}@${{ steps.push.outputs.digest }}"
+        run: |
+          echo "Signed image: ${IMAGE}@${{ steps.push.outputs.digest }}"
