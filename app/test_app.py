@@ -2,16 +2,21 @@ from app import app
 
 
 def test_health():
-    client = app.test_client()
-    response = client.get("/health")
+    response = app.test_client().get("/health")
     assert response.status_code == 200
     assert response.get_json() == {"status": "ok"}
 
 
-def test_index():
-    client = app.test_client()
-    response = client.get("/")
+def test_readiness():
+    response = app.test_client().get("/ready")
     assert response.status_code == 200
+    assert response.get_json() == {"status": "ready"}
+
+
+def test_index():
+    response = app.test_client().get("/")
+    assert response.status_code == 200
+    assert response.get_json() == {"message": "Secure supply chain demo app"}
 
 
 def test_version_returns_build_commit(monkeypatch):
@@ -33,9 +38,42 @@ def test_version_uses_unknown_when_build_metadata_is_missing(monkeypatch):
 def test_all_routes_return_security_headers():
     client = app.test_client()
 
-    for path in ("/", "/health", "/version"):
+    for path in ("/", "/health", "/ready", "/version", "/missing"):
         response = client.get(path)
 
         assert response.headers["X-Content-Type-Options"] == "nosniff"
+        assert response.headers["X-Frame-Options"] == "DENY"
         assert response.headers["Referrer-Policy"] == "no-referrer"
         assert response.headers["Cache-Control"] == "no-store"
+        assert response.headers["Content-Security-Policy"] == (
+            "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+        )
+        assert response.headers["Cross-Origin-Resource-Policy"] == "same-origin"
+        assert response.headers["X-Request-ID"]
+
+
+def test_request_ids_are_generated_per_request_and_not_trusted_from_clients():
+    client = app.test_client()
+    first = client.get("/", headers={"X-Request-ID": "client-supplied"})
+    second = client.get("/health")
+
+    first_id = first.headers["X-Request-ID"]
+    second_id = second.headers["X-Request-ID"]
+
+    assert len(first_id) == 32
+    assert first_id != "client-supplied"
+    assert second_id != first_id
+
+
+def test_unknown_routes_return_json_404():
+    response = app.test_client().get("/does-not-exist")
+
+    assert response.status_code == 404
+    assert response.get_json() == {"error": "not_found"}
+
+
+def test_unsupported_methods_return_json_405():
+    response = app.test_client().post("/health")
+
+    assert response.status_code == 405
+    assert response.get_json() == {"error": "method_not_allowed"}
