@@ -1,18 +1,41 @@
 """Minimal Flask service used as the demo workload for the supply chain pipeline."""
 import os
+from uuid import uuid4
 
-from flask import Flask, jsonify
+from flask import Flask, g, jsonify
 
 app = Flask(__name__)
 
 
+@app.before_request
+def assign_request_id():
+    """Generate a server-owned correlation ID for every request."""
+    g.request_id = uuid4().hex
+
+
 @app.after_request
 def apply_security_headers(response):
-    """Apply safe defaults to every API response."""
+    """Apply safe defaults and a correlation ID to every API response."""
     response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["Cache-Control"] = "no-store"
+    response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+    response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+    response.headers["X-Request-ID"] = g.request_id
     return response
+
+
+@app.errorhandler(404)
+def not_found(_error):
+    """Return a predictable JSON response for unknown routes."""
+    return jsonify(error="not_found"), 404
+
+
+@app.errorhandler(405)
+def method_not_allowed(_error):
+    """Return a predictable JSON response for unsupported methods."""
+    return jsonify(error="method_not_allowed"), 405
 
 
 @app.get("/")
@@ -22,7 +45,14 @@ def index():
 
 @app.get("/health")
 def health():
+    """Liveness endpoint: the process can serve HTTP requests."""
     return jsonify(status="ok")
+
+
+@app.get("/ready")
+def readiness():
+    """Readiness endpoint for traffic routing in Kubernetes."""
+    return jsonify(status="ready")
 
 
 @app.get("/version")
