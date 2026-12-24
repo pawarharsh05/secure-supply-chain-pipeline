@@ -15,13 +15,15 @@ cd terraform
 cp terraform.tfvars.example terraform.tfvars
 # Set github_owner in terraform.tfvars.
 terraform init
+terraform validate
 terraform plan
 terraform apply
 ```
 
-Review the plan before applying it. The Terraform configuration manages GitHub repository controls
-and the local kind/Kyverno environment. Enable branch protection only after the `main` branch and
-required workflow checks exist:
+Review the plan before applying it. Terraform validates the GitHub owner and repository name before
+creating resources. The Terraform configuration manages GitHub repository controls and the local
+kind/Kyverno environment. Enable branch protection only after the `main` branch and required
+workflow checks exist:
 
 ```bash
 terraform apply -var enable_branch_protection=true
@@ -33,11 +35,13 @@ state to an access-controlled remote backend with locking.
 
 ## Release flow
 
-A push to `main` runs the security pipeline. After the configured gates pass, the workflow:
+A push to `main` runs the security pipeline. Pull requests run validation and image scanning with
+read-only repository permissions. The separate main-branch release job receives package-write and
+OIDC permissions only after the security-and-build job succeeds. The release job:
 
-1. Builds and pushes a multi-architecture image to GHCR.
-2. Generates a CycloneDX SBOM for the pushed image digest.
-3. Signs that immutable digest with Cosign keyless signing.
+1. Builds and pushes a multi-architecture image to GHCR with build provenance.
+2. Generates a CycloneDX SBOM for the immutable image digest.
+3. Signs that digest with Cosign keyless signing.
 4. Attests the SBOM to the same digest.
 
 Use the digest printed by the workflow, not a mutable tag, for deployment and verification. The
@@ -58,6 +62,27 @@ scripts/demo.sh <github-owner> <signed-image-reference-with-digest>
 
 The signed image should be admitted by Kyverno. The script then attempts to deploy an unsigned
 image in the same GHCR namespace; the policy should reject it.
+
+## Application health and traceability
+
+The demo service exposes three operational endpoints:
+
+- `GET /health` — liveness signal for the HTTP process.
+- `GET /ready` — readiness signal for routing traffic to the service.
+- `GET /version` — immutable build commit injected through `GIT_COMMIT`.
+
+Each response includes a server-generated `X-Request-ID` header. Use that value to correlate a
+client report with request logs in environments where access logging is enabled. The container's
+Docker health check calls `/health`; Kubernetes readiness configuration can use `/ready`.
+
+Check the container health and version locally:
+
+```bash
+docker inspect --format '{{.State.Health.Status}}' <container-id>
+curl --fail --include http://127.0.0.1:8080/health
+curl --fail --include http://127.0.0.1:8080/ready
+curl --fail --include http://127.0.0.1:8080/version
+```
 
 ## Cleanup warning
 
