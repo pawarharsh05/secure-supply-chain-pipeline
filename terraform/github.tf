@@ -17,20 +17,22 @@ resource "github_repository" "pipeline" {
   }
 }
 
-# Allow only selected actions (reduces supply chain attack surface).
-# If a run fails with "action is not allowed", add its pattern below.
+# Allow only the Docker actions used by the release workflow and the security tooling.
+# Full SHA pinning remains mandatory for every action reference.
 resource "github_actions_repository_permissions" "this" {
-  repository      = github_repository.pipeline.name
-  allowed_actions = "selected"
+  repository           = github_repository.pipeline.name
+  allowed_actions      = "selected"
   sha_pinning_required = true
 
   allowed_actions_config {
     github_owned_allowed = true
     patterns_allowed = [
-      "docker/*",
+      "docker/build-push-action@*",
+      "docker/login-action@*",
+      "docker/setup-buildx-action@*",
+      "docker/setup-qemu-action@*",
       "sigstore/cosign-installer@*",
       "anchore/sbom-action@*",
-      "anchore/sbom-action/*",
       "gitleaks/gitleaks-action@*",
       "aquasecurity/trivy-action@*",
       "aquasecurity/setup-trivy@*",
