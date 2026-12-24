@@ -1,8 +1,9 @@
 # Secure Supply Chain Pipeline
 
-A DevSecOps reference project: every commit is scanned, every release image gets an SBOM and a
-keyless signature, and the Kubernetes cluster only admits images signed by this repository's own workflow.
-All infrastructure and repository security settings are defined as code with Terraform.
+A DevSecOps reference project: every commit is scanned, every release image gets build provenance,
+an SBOM, and a keyless signature, and the Kubernetes cluster only admits images signed by this
+repository's own workflow. All infrastructure and repository security settings are defined as code
+with Terraform.
 
 ## Architecture
 
@@ -13,11 +14,11 @@ flowchart LR
     C --> D[Unit tests]
     D --> E[Docker build]
     E --> F[Trivy<br/>fail on CRITICAL]
-    F --> G[Push to GHCR<br/>main only]
-    G --> H[Syft SBOM]
-    H --> I[Cosign keyless sign<br/>+ SBOM attestation]
+    F --> G[Main-only release job]
+    G --> H[GHCR multi-arch image + provenance]
+    H --> I[Syft SBOM + Cosign keyless signature]
     I --> J[(Sigstore<br/>Fulcio + Rekor)]
-    I --> K[Kyverno admission<br/>kind cluster]
+    I --> K[Kyverno admission]
     K -->|signed| L[Pod runs]
     K -->|unsigned| M[Rejected]
 ```
@@ -26,15 +27,16 @@ flowchart LR
 
 | Path | Purpose |
 |------|---------|
-| `app/` | Small Flask service, non-root Dockerfile, unit tests |
-| `.github/workflows/ci.yml` | Security gates, build, SBOM, signing |
+| `app/` | Small Flask service, non-root Dockerfile, health checks, and unit tests |
+| `.github/workflows/ci.yml` | Secret scanning, SAST, tests, image scanning, build provenance, SBOM, signing |
 | `terraform/` | GitHub repo hardening, kind cluster, Kyverno, signed-image policy |
 | `scripts/` | Action pinning and the admission demo |
-| `docs/threat-model.md` | Threats, controls and lessons learned |
+| `docs/threat-model.md` | Threats, controls and known limitations |
 
-The demo API exposes `GET /health` for health checks and `GET /version` for the build commit.
-The image build injects the Git commit SHA through `GIT_COMMIT`; local runs without build metadata
-return `unknown`.
+The demo API exposes `GET /health` for liveness, `GET /ready` for readiness, and `GET /version`
+for the build commit. Every response carries a server-generated `X-Request-ID` for request
+correlation. The image build injects the Git commit SHA through `GIT_COMMIT`; local runs without
+build metadata return `unknown`.
 
 ## Security and project documentation
 
@@ -58,6 +60,7 @@ export GITHUB_TOKEN=<your-token>
 cd terraform
 cp terraform.tfvars.example terraform.tfvars   # set github_owner
 terraform init
+terraform validate
 terraform apply
 cd ..
 
@@ -73,7 +76,7 @@ git push -u origin main
 #    (the kind cluster pulls the image anonymously)
 
 # 4. Enable branch protection
-cd terraform && terraform apply -var enable_branch_protection=true && cd ..
+terraform -chdir=terraform apply -var enable_branch_protection=true
 
 # 5. Run the admission demo (use the signed image reference printed by the workflow)
 docker login ghcr.io
@@ -84,6 +87,7 @@ scripts/demo.sh <your-username> ghcr.io/<your-username>/secure-supply-chain-pipe
 
 - Run `scripts/pin-actions.sh` before the first push so every action is pinned to a commit SHA.
 - Verify that the Trivy action release you use is a patched release (see `docs/threat-model.md`).
+- Pull-request validation runs with read-only repository permissions. Only the separate main-branch release job can push packages or request an OIDC signing identity.
 - Verify a signature manually:
 
 ```bash
@@ -95,8 +99,8 @@ cosign verify \
 
 ## Run CI checks locally
 
-Run these checks from the repository root before pushing changes. Docker and the Trivy CLI must
-already be installed; the Python tools can be installed in an isolated virtual environment.
+Run these checks from the repository root. Docker and the Trivy CLI must already be installed;
+the Python tools can be installed in an isolated virtual environment.
 
 ```bash
 python3 -m venv .venv
