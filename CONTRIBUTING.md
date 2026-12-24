@@ -19,18 +19,21 @@ python -m pip install -r app/requirements.txt pytest semgrep checkov
 
 ## Before opening a pull request
 
-Run the application tests and security checks from the repository root:
+Run application tests, including readiness, security-header, request-correlation, and error-response
+coverage, plus the security checks from the repository root:
 
 ```bash
 (cd app && pytest -q)
 semgrep scan --config auto --error app/
 checkov -d terraform --quiet --compact --soft-fail
+terraform -chdir=terraform validate
 ```
 
 Build and scan the container image locally:
 
 ```bash
 docker build --build-arg GIT_COMMIT="$(git rev-parse HEAD)" -t demo-app:local ./app
+docker image inspect demo-app:local --format '{{json .Config.Healthcheck}}'
 trivy image --severity CRITICAL --exit-code 1 --ignore-unfixed demo-app:local
 ```
 
