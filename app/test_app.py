@@ -49,6 +49,10 @@ def test_all_routes_return_security_headers():
             "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
         )
         assert response.headers["Cross-Origin-Resource-Policy"] == "same-origin"
+        assert response.headers["Cross-Origin-Opener-Policy"] == "same-origin"
+        assert response.headers["Permissions-Policy"] == (
+            "camera=(), geolocation=(), microphone=(), payment=()"
+        )
         assert response.headers["X-Request-ID"]
 
 
