@@ -43,6 +43,7 @@ build metadata return `unknown`.
 - [Security policy](SECURITY.md) — private vulnerability reporting and credential handling.
 - [Contributing guide](CONTRIBUTING.md) — local checks and pull-request expectations.
 - [Operations runbook](docs/operations-runbook.md) — Terraform lifecycle, release, admission demo, and cleanup.
+- [Troubleshooting runbook](docs/troubleshooting.md) — CI failures, GHCR publishing, Cosign, Kyverno, and application health checks.
 - [SBOM verification](docs/sbom-verification.md) — inspect the CycloneDX inventory and verify the attestation.
 - [Admission policy](docs/admission-policy.md) — trusted workflow identity and Kyverno behavior.
 - [Threat model](docs/threat-model.md) — threats, controls, and known limitations.
