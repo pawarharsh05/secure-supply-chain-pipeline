@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Verify the signature and CycloneDX SBOM attestation for a release image.
-# Usage: scripts/verify-release.sh <github-owner> <image@sha256:digest>
+# Usage: bash scripts/verify-release.sh <github-owner> <image@sha256:digest>
 set -euo pipefail
 
 usage() {
@@ -21,8 +21,9 @@ if [[ ! "$OWNER" =~ ^[A-Za-z0-9]([A-Za-z0-9-]{0,37}[A-Za-z0-9])?$ ]]; then
   exit 2
 fi
 
-if [[ ! "$IMAGE" =~ ^ghcr\.io/[A-Za-z0-9._-]+/secure-supply-chain-pipeline/demo-app@sha256:[a-fA-F0-9]{64}$ ]]; then
-  echo "Image must be an immutable GHCR digest for ${REPOSITORY}/demo-app." >&2
+EXPECTED_PREFIX="ghcr.io/${OWNER}/${REPOSITORY}/demo-app@sha256:"
+if [[ "$IMAGE" != "$EXPECTED_PREFIX"* || ! "$IMAGE" =~ @sha256:[a-fA-F0-9]{64}$ ]]; then
+  echo "Image must be an immutable GHCR digest for ${OWNER}/${REPOSITORY}/demo-app." >&2
   exit 2
 fi
 
