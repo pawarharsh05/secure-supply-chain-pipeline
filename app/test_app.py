@@ -96,3 +96,26 @@ def test_internal_server_errors_return_sanitized_json():
     assert response.get_json() == {"error": "internal_server_error"}
     assert "database password must not be exposed" not in response.get_data(as_text=True)
     assert response.headers["X-Request-ID"]
+
+
+
+def test_request_log_is_structured_and_contains_correlation_id(caplog):
+    import json
+
+    caplog.set_level("INFO", logger="app")
+    response = app.test_client().get("/ready")
+
+    records = [
+        json.loads(record.getMessage())
+        for record in caplog.records
+        if record.name == "app" and '"event":"http_request"' in record.getMessage()
+    ]
+
+    assert len(records) == 1
+    record = records[0]
+    assert record["event"] == "http_request"
+    assert record["request_id"] == response.headers["X-Request-ID"]
+    assert record["method"] == "GET"
+    assert record["path"] == "/ready"
+    assert record["status_code"] == 200
+    assert record["duration_ms"] >= 0

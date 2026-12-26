@@ -1,8 +1,10 @@
 """Minimal Flask service used as the demo workload for the supply chain pipeline."""
+import json
 import os
+import time
 from uuid import uuid4
 
-from flask import Flask, g, jsonify
+from flask import Flask, g, jsonify, request
 
 app = Flask(__name__)
 
@@ -11,6 +13,7 @@ app = Flask(__name__)
 def assign_request_id():
     """Generate a server-owned correlation ID for every request."""
     g.request_id = uuid4().hex
+    g.request_started_at = time.perf_counter()
 
 
 @app.after_request
@@ -23,6 +26,19 @@ def apply_security_headers(response):
     response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
     response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
     response.headers["X-Request-ID"] = g.request_id
+    app.logger.info(
+        json.dumps(
+            {
+                "event": "http_request",
+                "request_id": g.request_id,
+                "method": request.method,
+                "path": request.path,
+                "status_code": response.status_code,
+                "duration_ms": round((time.perf_counter() - g.request_started_at) * 1000, 2),
+            },
+            separators=(",", ":"),
+        )
+    )
     return response
 
 
