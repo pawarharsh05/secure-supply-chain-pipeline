@@ -46,6 +46,7 @@ build metadata return `unknown`.
 - [Troubleshooting runbook](docs/troubleshooting.md) — CI failures, GHCR publishing, Cosign, Kyverno, and application health checks.
 - [SBOM verification](docs/sbom-verification.md) — inspect the CycloneDX inventory and verify the attestation.
 - [Admission policy](docs/admission-policy.md) — trusted workflow identity and Kyverno behavior.
+- [Kubernetes deployment](docs/kubernetes-deployment.md) — deploy the signed image with health probes and restricted container settings.
 - [Threat model](docs/threat-model.md) — threats, controls, and known limitations.
 
 ## Prerequisites
