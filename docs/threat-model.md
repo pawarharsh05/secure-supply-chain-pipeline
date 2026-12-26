@@ -5,7 +5,7 @@
 | 1 | Compromised or re-tagged third-party action (tag poisoning) | Pin actions to full commit SHAs, restrict allowed actions, delayed dependency updates | pinact, Terraform `github_actions_repository_permissions`, Dependabot |
 | 2 | Leaked secret in code or history | Pre-merge scan and push protection | Gitleaks, GitHub secret scanning |
 | 3 | Insecure code patterns | Static analysis, build fails on findings | Semgrep |
-| 4 | Vulnerable dependency or base image | Image scan, build fails on CRITICAL | Trivy |
+| 4 | Vulnerable Python dependency or base image | Dependency advisory audit and image scan, build fails on known vulnerable packages / CRITICAL image findings | pip-audit, Trivy |
 | 5 | Unknown image contents | SBOM generated and attested per image | Syft (anchore/sbom-action), Cosign attest |
 | 6 | Tampered or unofficial image reaches the cluster | Keyless signing in CI, signature verified at admission | Cosign, Sigstore, Kyverno |
 | 7 | Over-privileged CI token | `permissions: {}` by default; pull-request validation has read-only permissions; release permissions are isolated | GitHub Actions |
