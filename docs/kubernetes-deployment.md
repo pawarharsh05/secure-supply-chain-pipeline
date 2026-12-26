@@ -15,6 +15,7 @@ Do not replace the digest with a mutable tag. The Kyverno policy verifies the tr
 
 ```bash
 kubectl apply -f kubernetes/deployment.yaml
+kubectl apply -f kubernetes/service.yaml
 kubectl rollout status deployment/secure-supply-chain-demo --timeout=120s
 kubectl get pods -l app.kubernetes.io/name=secure-supply-chain-demo
 kubectl describe deployment secure-supply-chain-demo
@@ -25,7 +26,7 @@ If the Pod is rejected, use the [troubleshooting runbook](troubleshooting.md) to
 ## 3. Reach the API locally
 
 ```bash
-kubectl port-forward deployment/secure-supply-chain-demo 8080:8080
+kubectl port-forward service/secure-supply-chain-demo 8080:80
 ```
 
 In another terminal:
@@ -45,5 +46,6 @@ The deployment includes CPU and memory requests/limits plus separate readiness a
 ## Remove the example
 
 ```bash
+kubectl delete -f kubernetes/service.yaml
 kubectl delete -f kubernetes/deployment.yaml
 ```
