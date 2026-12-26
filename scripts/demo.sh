@@ -22,9 +22,16 @@ echo "=== Demo 2: unsigned image (expected: rejected by Kyverno) ==="
 # Requires: docker login ghcr.io (use a PAT with write:packages)
 docker build -t "${UNSIGNED_IMAGE}" app
 docker push "${UNSIGNED_IMAGE}"
-if kubectl run unsigned-demo --image="${UNSIGNED_IMAGE}" --restart=Never; then
+# Remove a previous demo Pod so an "already exists" error cannot look like policy enforcement.
+kubectl delete pod unsigned-demo --ignore-not-found
+
+if output="$(kubectl run unsigned-demo --image="${UNSIGNED_IMAGE}" --restart=Never 2>&1)"; then
   echo "UNEXPECTED: unsigned image was admitted" >&2
   exit 1
+elif grep -Eiq 'admission webhook "[^"]*kyverno[^"]*" denied the request|verify-signed-images' <<< "${output}"; then
+  echo "OK: Kyverno rejected the unsigned image as expected"
 else
-  echo "OK: unsigned image was rejected as expected"
+  echo "ERROR: the unsigned Pod request failed, but a Kyverno policy rejection was not confirmed." >&2
+  printf '%s\\n' "${output}" >&2
+  exit 1
 fi
