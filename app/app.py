@@ -38,6 +38,12 @@ def method_not_allowed(_error):
     return jsonify(error="method_not_allowed"), 405
 
 
+@app.errorhandler(500)
+def internal_server_error(_error):
+    """Return a sanitized JSON response for unexpected server failures."""
+    return jsonify(error="internal_server_error"), 500
+
+
 @app.get("/")
 def index():
     return jsonify(message="Secure supply chain demo app")

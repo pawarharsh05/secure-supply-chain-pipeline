@@ -77,3 +77,22 @@ def test_unsupported_methods_return_json_405():
 
     assert response.status_code == 405
     assert response.get_json() == {"error": "method_not_allowed"}
+
+
+
+def test_internal_server_errors_return_sanitized_json():
+    def fail_with_sensitive_detail():
+        raise RuntimeError("database password must not be exposed")
+
+    app.add_url_rule(
+        "/_test/internal-error",
+        endpoint="test_internal_server_error",
+        view_func=fail_with_sensitive_detail,
+    )
+
+    response = app.test_client().get("/_test/internal-error")
+
+    assert response.status_code == 500
+    assert response.get_json() == {"error": "internal_server_error"}
+    assert "database password must not be exposed" not in response.get_data(as_text=True)
+    assert response.headers["X-Request-ID"]
