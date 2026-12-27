@@ -30,3 +30,13 @@ def test_request_ids_are_lowercase_32_character_hex_values():
     assert re.fullmatch(r"[0-9a-f]{32}", response.headers["X-Request-ID"])
 
 
+def test_request_id_is_not_taken_from_untrusted_client_header():
+    response = app.test_client().get(
+        "/health",
+        headers={"X-Request-ID": "client-controlled-value"},
+    )
+
+    assert response.headers["X-Request-ID"] != "client-controlled-value"
+    assert re.fullmatch(r"[0-9a-f]{32}", response.headers["X-Request-ID"])
+
+
