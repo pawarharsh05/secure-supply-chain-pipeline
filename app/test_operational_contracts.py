@@ -145,3 +145,19 @@ def test_structured_request_duration_is_finite_and_non_negative(caplog):
     assert duration >= 0
 
 
+def test_successful_request_logs_method_and_path(caplog):
+    caplog.set_level("INFO", logger="app")
+    response = app.test_client().get("/ready")
+    records = [
+        json.loads(record.getMessage())
+        for record in caplog.records
+        if record.name == "app" and '"event":"http_request"' in record.getMessage()
+    ]
+
+    assert response.status_code == 200
+    assert len(records) == 1
+    assert records[0]["method"] == "GET"
+    assert records[0]["path"] == "/ready"
+    assert records[0]["status_code"] == 200
+
+
