@@ -169,3 +169,26 @@ def test_head_readiness_response_preserves_request_id_without_body():
     assert re.fullmatch(r"[0-9a-f]{32}", response.headers["X-Request-ID"])
 
 
+def test_internal_error_log_uses_response_request_id_and_status(caplog):
+    def raise_operational_test_error():
+        raise RuntimeError("operational test failure")
+
+    app.add_url_rule(
+        "/_test/operational-logging-error",
+        endpoint="operational_test_logging_error",
+        view_func=raise_operational_test_error,
+    )
+    caplog.set_level("INFO", logger="app")
+    response = app.test_client().get("/_test/operational-logging-error")
+    records = [
+        json.loads(record.getMessage())
+        for record in caplog.records
+        if record.name == "app" and '"event":"http_request"' in record.getMessage()
+    ]
+
+    assert response.status_code == 500
+    assert len(records) == 1
+    assert records[0]["status_code"] == 500
+    assert records[0]["request_id"] == response.headers["X-Request-ID"]
+
+
