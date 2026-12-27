@@ -92,3 +92,31 @@ def test_head_health_response_has_no_body_and_keeps_request_id():
     assert response.headers.get("X-Request-ID")
 
 
+@pytest.mark.parametrize(
+    ("method", "path", "expected_status"),
+    [
+        ("get", "/missing?debug=1", 404),
+        ("post", "/health", 405),
+    ],
+)
+def test_structured_logs_include_status_and_request_id(
+    caplog, method, path, expected_status
+):
+    caplog.clear()
+    caplog.set_level("INFO", logger="app")
+
+    response = getattr(app.test_client(), method)(path)
+
+    records = [
+        json.loads(record.getMessage())
+        for record in caplog.records
+        if record.name == "app" and '"event":"http_request"' in record.getMessage()
+    ]
+
+    assert response.status_code == expected_status
+    assert len(records) == 1
+    assert records[0]["status_code"] == expected_status
+    assert records[0]["request_id"] == response.headers["X-Request-ID"]
+    assert "?" not in records[0]["path"]
+
+
