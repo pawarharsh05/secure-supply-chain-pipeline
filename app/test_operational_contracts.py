@@ -161,3 +161,11 @@ def test_successful_request_logs_method_and_path(caplog):
     assert records[0]["status_code"] == 200
 
 
+def test_head_readiness_response_preserves_request_id_without_body():
+    response = app.test_client().head("/ready")
+
+    assert response.status_code == 200
+    assert response.data == b""
+    assert re.fullmatch(r"[0-9a-f]{32}", response.headers["X-Request-ID"])
+
+
