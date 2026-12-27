@@ -40,3 +40,21 @@ def test_request_id_is_not_taken_from_untrusted_client_header():
     assert re.fullmatch(r"[0-9a-f]{32}", response.headers["X-Request-ID"])
 
 
+def test_query_string_is_not_written_to_structured_request_logs(caplog):
+    caplog.set_level("INFO", logger="app")
+
+    response = app.test_client().get("/health?access_token=do-not-log")
+
+    records = [
+        json.loads(record.getMessage())
+        for record in caplog.records
+        if record.name == "app" and '"event":"http_request"' in record.getMessage()
+    ]
+
+    assert response.status_code == 200
+    assert len(records) == 1
+    assert records[0]["path"] == "/health"
+    assert "access_token" not in json.dumps(records[0])
+    assert "do-not-log" not in json.dumps(records[0])
+
+
