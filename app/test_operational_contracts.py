@@ -126,3 +126,22 @@ def test_request_ids_are_unique_across_sequential_requests():
     assert len(set(request_ids)) == 5
 
 
+def test_structured_request_duration_is_finite_and_non_negative(caplog):
+    import math
+
+    caplog.set_level("INFO", logger="app")
+    response = app.test_client().get("/ready")
+    records = [
+        json.loads(record.getMessage())
+        for record in caplog.records
+        if record.name == "app" and '"event":"http_request"' in record.getMessage()
+    ]
+
+    assert response.status_code == 200
+    assert len(records) == 1
+    duration = records[0]["duration_ms"]
+    assert isinstance(duration, (int, float))
+    assert math.isfinite(duration)
+    assert duration >= 0
+
+
