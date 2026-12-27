@@ -58,3 +58,20 @@ def test_query_string_is_not_written_to_structured_request_logs(caplog):
     assert "do-not-log" not in json.dumps(records[0])
 
 
+@pytest.mark.parametrize(
+    ("method", "path", "expected_status"),
+    [
+        ("get", "/does-not-exist", 404),
+        ("post", "/health", 405),
+    ],
+)
+def test_error_responses_keep_json_content_type_and_request_id(
+    method, path, expected_status
+):
+    response = getattr(app.test_client(), method)(path)
+
+    assert response.status_code == expected_status
+    assert response.is_json
+    assert re.fullmatch(r"[0-9a-f]{32}", response.headers["X-Request-ID"])
+
+
