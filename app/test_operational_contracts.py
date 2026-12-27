@@ -84,3 +84,11 @@ def test_version_uses_unknown_when_build_commit_metadata_is_empty(monkeypatch):
     assert response.get_json() == {"commit": "unknown"}
 
 
+def test_head_health_response_has_no_body_and_keeps_request_id():
+    response = app.test_client().head("/health")
+
+    assert response.status_code == 200
+    assert response.data == b""
+    assert response.headers.get("X-Request-ID")
+
+
