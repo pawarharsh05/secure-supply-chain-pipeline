@@ -90,3 +90,12 @@ Each response includes a server-generated `X-Request-ID`. Include that value whe
 ## Terraform cleanup and state
 
 Terraform manages both local demonstration infrastructure and GitHub repository resources. Before applying or destroying anything, inspect the full plan and confirm the active workspace and state. A full `terraform destroy` can delete the GitHub repository and its settings as well as the local kind environment. Never treat it as a cluster-only cleanup command.
+
+
+## Request correlation and log privacy
+
+Every API response includes a server-generated `X-Request-ID`. Use this value to correlate a
+client report with the corresponding structured request log. The application logs the URL path,
+HTTP method, status code, request ID, and request duration; it deliberately does not log query
+strings, which may contain credentials or other sensitive values. Do not add authorization
+headers, cookies, tokens, or full query strings to application logs when extending the service.
