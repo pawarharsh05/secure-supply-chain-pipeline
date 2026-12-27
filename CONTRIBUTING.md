@@ -14,7 +14,7 @@ Create an isolated Python environment and install the project and validation too
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install -r app/requirements.txt pytest semgrep checkov
+python -m pip install -r app/requirements.txt pytest semgrep checkov pip-audit==2.10.1
 ```
 
 ## Before opening a pull request
@@ -26,6 +26,7 @@ coverage, plus the security checks from the repository root:
 (cd app && pytest -q)
 semgrep scan --config auto --error app/
 checkov -d terraform --quiet --compact --soft-fail
+pip-audit -r app/requirements.txt
 terraform -chdir=terraform validate
 ```
 
