@@ -120,3 +120,9 @@ def test_structured_logs_include_status_and_request_id(
     assert "?" not in records[0]["path"]
 
 
+def test_request_ids_are_unique_across_sequential_requests():
+    client = app.test_client()
+    request_ids = [client.get("/health").headers["X-Request-ID"] for _ in range(5)]
+    assert len(set(request_ids)) == 5
+
+
