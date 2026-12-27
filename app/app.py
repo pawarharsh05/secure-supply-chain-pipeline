@@ -84,7 +84,7 @@ def readiness():
 @app.get("/version")
 def version():
     # The commit SHA is injected at build time (see Dockerfile / workflow).
-    return jsonify(commit=os.getenv("GIT_COMMIT", "unknown"))
+    return jsonify(commit=os.getenv("GIT_COMMIT") or "unknown")
 
 
 if __name__ == "__main__":
