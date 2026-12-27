@@ -72,7 +72,9 @@ The demo service exposes three operational endpoints:
 - `GET /version` — immutable build commit injected through `GIT_COMMIT`.
 
 Each response includes a server-generated `X-Request-ID` header. Use that value to correlate a
-client report with request logs in environments where access logging is enabled. The container's
+client report with its structured application log. Each log record includes the request ID, HTTP
+method, URL path (without its query string), response status, and request duration in milliseconds.
+Avoid adding authorization headers, cookies, tokens, or query strings to log records. The container's
 Docker health check calls `/health`; Kubernetes readiness configuration can use `/ready`.
 
 Check the container health and version locally:
