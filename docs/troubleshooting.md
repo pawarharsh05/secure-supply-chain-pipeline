@@ -22,6 +22,19 @@ semgrep scan --config auto --error app/
 
 Review the first failing rule or test assertion. Keep a regression test with any application fix.
 
+### Python dependency audit reports an advisory
+
+Run the audit locally against the pinned application requirements:
+
+```bash
+pip-audit -r app/requirements.txt
+```
+
+Review the advisory identifier, affected version range, and available fixed version. Update the
+pinned dependency to a patched compatible release, run the application tests, and rebuild the image.
+Do not suppress an advisory simply to make the workflow pass; document any unavoidable exception
+and its mitigation.
+
 ### Trivy reports a critical image vulnerability
 
 Check the affected package and fixed version in the Trivy job output. Prefer upgrading the base image or the affected dependency to a patched release, then rebuild and rescan the image. Do not suppress a finding solely to obtain a green check; document any justified exception with its scope and expiry.
