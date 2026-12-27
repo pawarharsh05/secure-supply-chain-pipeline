@@ -192,3 +192,20 @@ def test_internal_error_log_uses_response_request_id_and_status(caplog):
     assert records[0]["request_id"] == response.headers["X-Request-ID"]
 
 
+def test_head_request_logs_path_without_query_string(caplog):
+    caplog.set_level("INFO", logger="app")
+    response = app.test_client().head("/ready?session_token=private")
+    records = [
+        json.loads(record.getMessage())
+        for record in caplog.records
+        if record.name == "app" and '"event":"http_request"' in record.getMessage()
+    ]
+
+    assert response.status_code == 200
+    assert len(records) == 1
+    assert records[0]["method"] == "HEAD"
+    assert records[0]["path"] == "/ready"
+    assert "session_token" not in json.dumps(records[0])
+    assert "private" not in json.dumps(records[0])
+
+
