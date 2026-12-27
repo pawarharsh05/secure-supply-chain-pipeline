@@ -24,3 +24,9 @@ def test_api_responses_use_json_content_type_and_request_id(method, path):
     assert response.headers.get("X-Request-ID")
 
 
+def test_request_ids_are_lowercase_32_character_hex_values():
+    response = app.test_client().get("/health")
+
+    assert re.fullmatch(r"[0-9a-f]{32}", response.headers["X-Request-ID"])
+
+
