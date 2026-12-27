@@ -75,3 +75,12 @@ def test_error_responses_keep_json_content_type_and_request_id(
     assert re.fullmatch(r"[0-9a-f]{32}", response.headers["X-Request-ID"])
 
 
+def test_version_uses_unknown_when_build_commit_metadata_is_empty(monkeypatch):
+    monkeypatch.setenv("GIT_COMMIT", "")
+
+    response = app.test_client().get("/version")
+
+    assert response.status_code == 200
+    assert response.get_json() == {"commit": "unknown"}
+
+
