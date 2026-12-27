@@ -1,4 +1,4 @@
-.PHONY: help test semgrep checkov terraform-check shell-check docker-build trivy-scan verify-release all-checks
+.PHONY: help test semgrep checkov dependency-audit terraform-check shell-check docker-build trivy-scan verify-release all-checks
 
 PYTHON ?= python3
 IMAGE ?= demo-app:local
@@ -9,6 +9,7 @@ help:
 	  'test             Run the Flask unit tests' \
 	  'semgrep          Run the application static analysis scan' \
 	  'checkov          Scan Terraform with the same soft-fail mode as CI' \
+	  'dependency-audit Run pip-audit against pinned Python dependencies' \
 	  'terraform-check  Run Terraform fmt, init, and validate checks' \
 	  'shell-check      Check the syntax of repository shell scripts' \
 	  'docker-build     Build the local demo image' \
@@ -24,6 +25,10 @@ semgrep:
 
 checkov:
 	checkov -d terraform --quiet --compact --soft-fail
+
+dependency-audit:
+	command -v pip-audit >/dev/null 2>&1 || (echo "Install pip-audit==2.10.1 first" >&2; exit 127)
+	pip-audit -r app/requirements.txt
 
 terraform-check:
 	bash scripts/check-terraform.sh
