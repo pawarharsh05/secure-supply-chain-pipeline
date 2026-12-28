@@ -99,6 +99,42 @@ jobs:
             --tag "${IMAGE}:${GITHUB_SHA}" \
             ./app
 
+      - name: Smoke test the built container
+        run: |
+          set -euo pipefail
+          container_name="secure-supply-chain-smoke-${GITHUB_RUN_ID}"
+          docker run --detach --rm \
+            --name "$container_name" \
+            --publish 127.0.0.1:18080:8080 \
+            "${IMAGE}:${GITHUB_SHA}"
+
+          cleanup() {
+            docker stop "$container_name" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          ready=false
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent "http://127.0.0.1:18080/health" >/dev/null; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+
+          if [ "$ready" != true ]; then
+            docker logs "$container_name"
+            echo "Container did not become healthy within 30 seconds." >&2
+            exit 1
+          fi
+
+          curl --fail --silent --show-error "http://127.0.0.1:18080/health" \
+            | grep --fixed-strings '"status":"ok"'
+          curl --fail --silent --show-error "http://127.0.0.1:18080/ready" \
+            | grep --fixed-strings '"status":"ready"'
+          curl --fail --silent --show-error "http://127.0.0.1:18080/version" \
+            | grep --fixed-strings "${GITHUB_SHA}"
+
       - name: Trivy image scan (fail on CRITICAL)
         uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
         with:
