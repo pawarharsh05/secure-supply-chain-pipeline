@@ -22,7 +22,7 @@ def run_script(*arguments: str) -> subprocess.CompletedProcess:
     )
 
 
-@pytest.mark.parametrize('arguments', [(), (VALID_OWNER,), (VALID_OWNER, VALID_IMAGE, 'extra')])
+@pytest.mark.parametrize('arguments', [[], [VALID_OWNER], [VALID_OWNER, VALID_IMAGE, 'extra']])
 def test_script_requires_exactly_two_arguments(arguments):
     result = run_script(*arguments)
     assert result.returncode == 2
