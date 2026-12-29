@@ -127,6 +127,10 @@ trivy image --severity CRITICAL --exit-code 1 --ignore-unfixed demo-app:local
 The Checkov command uses `--soft-fail` to match the current workflow: findings are reported but do
 not fail that job. Remove the flag when you want local findings to return a failing exit code.
 
+The `make all-checks` target runs the same non-registry preflight, including the Python dependency
+audit. The application test suite also checks critical workflow permissions, action SHA pinning,
+release verification inputs, Kubernetes pod hardening, and the Kyverno admission policy.
+
 The GitHub Actions workflow also runs Gitleaks against the full Git history. On pushes to `main`,
 it publishes the image to GHCR, generates a CycloneDX SBOM, and signs and attests the immutable
 image digest with Cosign. Those release steps are intentionally not part of the local preflight.
