@@ -19,16 +19,17 @@ python -m pip install -r app/requirements.txt pytest semgrep checkov pip-audit==
 
 ## Before opening a pull request
 
-Run application tests, including readiness, security-header, request-correlation, and error-response
-coverage, plus the security checks from the repository root:
+Install the development tools listed above, then run the complete local preflight from the repository
+root:
 
 ```bash
-(cd app && pytest -q)
-semgrep scan --config auto --error app/
-checkov -d terraform --quiet --compact --soft-fail
-pip-audit -r app/requirements.txt
-terraform -chdir=terraform validate
+make all-checks
 ```
+
+This runs shell syntax checks, Terraform formatting and validation, Checkov, the Python dependency
+audit, Semgrep, and the application test suite. The tests also protect workflow permissions, full
+SHA action pinning, main-only release permissions, release-script input validation, Kubernetes
+pod hardening, and the Kyverno admission policy.
 
 Build and scan the container image locally:
 
