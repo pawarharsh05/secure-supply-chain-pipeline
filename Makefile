@@ -47,4 +47,4 @@ verify-release:
 	test -n "$(IMAGE_DIGEST)" || (echo "Set IMAGE_DIGEST to the full GHCR digest" >&2; exit 2)
 	bash scripts/verify-release.sh "$(GITHUB_OWNER)" "$(IMAGE_DIGEST)"
 
-all-checks: shell-check terraform-check checkov semgrep test
+all-checks: shell-check terraform-check checkov dependency-audit semgrep test
