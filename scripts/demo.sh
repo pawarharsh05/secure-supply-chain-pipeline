@@ -3,10 +3,26 @@
 # Usage: scripts/demo.sh <github-owner> <signed-image-with-digest>
 set -euo pipefail
 
-OWNER="${1:?usage: demo.sh <github-owner> <signed-image-with-digest>}"
-SIGNED_IMAGE="${2:?usage: demo.sh <github-owner> <signed-image-with-digest>}"
+if [[ $# -ne 2 ]]; then
+  echo "Usage: $0 <github-owner> <signed-image-with-digest>" >&2
+  exit 2
+fi
+
+OWNER="$1"
+SIGNED_IMAGE="$2"
 REPO="secure-supply-chain-pipeline"
-OWNER_LC="$(echo "${OWNER}" | tr '[:upper:]' '[:lower:]')"
+if [[ ! "$OWNER" =~ ^[A-Za-z0-9]([A-Za-z0-9-]{0,37}[A-Za-z0-9])?$ ]]; then
+  echo "Invalid GitHub owner: $OWNER" >&2
+  exit 2
+fi
+
+OWNER_LC="${OWNER,,}"
+EXPECTED_PREFIX="ghcr.io/${OWNER_LC}/${REPO}/demo-app@sha256:"
+if [[ "$SIGNED_IMAGE" != "$EXPECTED_PREFIX"* || ! "$SIGNED_IMAGE" =~ @sha256:[a-fA-F0-9]{64}$ ]]; then
+  echo "Signed image must be an immutable GHCR digest for ${OWNER_LC}/${REPO}/demo-app." >&2
+  exit 2
+fi
+
 UNSIGNED_IMAGE="ghcr.io/${OWNER_LC}/${REPO}/demo-app:unsigned"
 
 export KUBECONFIG="terraform/kubeconfig"
