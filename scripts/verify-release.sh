@@ -11,17 +11,18 @@ usage() {
 [[ $# -eq 2 ]] || usage
 
 OWNER="$1"
+OWNER_LC="${OWNER,,}"
 IMAGE="$2"
 REPOSITORY="secure-supply-chain-pipeline"
 OIDC_ISSUER="https://token.actions.githubusercontent.com"
-IDENTITY="https://github.com/${OWNER}/${REPOSITORY}/.github/workflows/ci.yml@refs/heads/main"
+IDENTITY="https://github.com/${OWNER_LC}/${REPOSITORY}/.github/workflows/ci.yml@refs/heads/main"
 
 if [[ ! "$OWNER" =~ ^[A-Za-z0-9]([A-Za-z0-9-]{0,37}[A-Za-z0-9])?$ ]]; then
   echo "Invalid GitHub owner: $OWNER" >&2
   exit 2
 fi
 
-EXPECTED_PREFIX="ghcr.io/${OWNER}/${REPOSITORY}/demo-app@sha256:"
+EXPECTED_PREFIX="ghcr.io/${OWNER_LC}/${REPOSITORY}/demo-app@sha256:"
 if [[ "$IMAGE" != "$EXPECTED_PREFIX"* || ! "$IMAGE" =~ @sha256:[a-fA-F0-9]{64}$ ]]; then
   echo "Image must be an immutable GHCR digest for ${OWNER}/${REPOSITORY}/demo-app." >&2
   exit 2
