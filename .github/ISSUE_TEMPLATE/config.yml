@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/pawarharsh05/secure-supply-chain-pipeline/security/advisories/new
+    about: Do not disclose credentials or unpatched vulnerabilities in public issues.
+  - name: Ask a usage question
+    url: https://github.com/pawarharsh05/secure-supply-chain-pipeline/discussions
+    about: Use discussions for setup and general project questions.
