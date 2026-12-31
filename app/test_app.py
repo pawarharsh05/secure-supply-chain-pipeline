@@ -83,24 +83,19 @@ def test_unsupported_methods_return_json_405():
     assert response.get_json() == {"error": "method_not_allowed"}
 
 
-
-def test_internal_server_errors_return_sanitized_json():
+def test_internal_server_errors_return_sanitized_json(monkeypatch):
     def fail_with_sensitive_detail():
         raise RuntimeError("database password must not be exposed")
 
-    app.add_url_rule(
-        "/_test/internal-error",
-        endpoint="test_internal_server_error",
-        view_func=fail_with_sensitive_detail,
-    )
+    # Replace an existing view for this test; do not mutate Flask's URL map.
+    monkeypatch.setitem(app.view_functions, "index", fail_with_sensitive_detail)
 
-    response = app.test_client().get("/_test/internal-error")
+    response = app.test_client().get("/")
 
     assert response.status_code == 500
     assert response.get_json() == {"error": "internal_server_error"}
     assert "database password must not be exposed" not in response.get_data(as_text=True)
     assert response.headers["X-Request-ID"]
-
 
 
 def test_request_log_is_structured_and_contains_correlation_id(caplog):
@@ -123,3 +118,19 @@ def test_request_log_is_structured_and_contains_correlation_id(caplog):
     assert record["path"] == "/ready"
     assert record["status_code"] == 200
     assert record["duration_ms"] >= 0
+
+
+def test_request_log_does_not_include_query_string_or_its_values(caplog):
+    caplog.set_level("INFO", logger="app")
+    app.test_client().get("/ready?access_token=do-not-log-this")
+
+    request_logs = [
+        record.getMessage()
+        for record in caplog.records
+        if record.name == "app" and '"event":"http_request"' in record.getMessage()
+    ]
+
+    assert len(request_logs) == 1
+    assert "/ready" in request_logs[0]
+    assert "access_token" not in request_logs[0]
+    assert "do-not-log-this" not in request_logs[0]
