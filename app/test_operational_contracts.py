@@ -169,17 +169,14 @@ def test_head_readiness_response_preserves_request_id_without_body():
     assert re.fullmatch(r"[0-9a-f]{32}", response.headers["X-Request-ID"])
 
 
-def test_internal_error_log_uses_response_request_id_and_status(caplog):
+def test_internal_error_log_uses_response_request_id_and_status(caplog, monkeypatch):
     def raise_operational_test_error():
         raise RuntimeError("operational test failure")
 
-    app.add_url_rule(
-        "/_test/operational-logging-error",
-        endpoint="operational_test_logging_error",
-        view_func=raise_operational_test_error,
-    )
+    # Replace an existing endpoint so the global Flask URL map stays unchanged.
+    monkeypatch.setitem(app.view_functions, "index", raise_operational_test_error)
     caplog.set_level("INFO", logger="app")
-    response = app.test_client().get("/_test/operational-logging-error")
+    response = app.test_client().get("/")
     records = [
         json.loads(record.getMessage())
         for record in caplog.records
