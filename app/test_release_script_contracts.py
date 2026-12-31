@@ -56,3 +56,40 @@ def test_script_rejects_malformed_digest_values():
     result = run_script(VALID_OWNER, malformed_image)
     assert result.returncode == 2
     assert 'immutable GHCR digest' in result.stderr
+
+def test_script_normalizes_case_insensitive_owner_for_ghcr_and_cosign(tmp_path):
+    import os
+
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    captured = tmp_path / "cosign-args"
+    cosign = bin_dir / "cosign"
+    cosign.write_text(
+        "#!/usr/bin/env bash\\n"
+        "printf '%s\\\\n' \"$*\" >> \"\${COSIGN_CAPTURE}\"\\n",
+        encoding="utf-8",
+    )
+    cosign.chmod(0o755)
+
+    env = os.environ.copy()
+    env["PATH"] = f"{bin_dir}:{env['PATH']}"
+    env["COSIGN_CAPTURE"] = str(captured)
+    image = (
+        f"ghcr.io/{VALID_OWNER}/secure-supply-chain-pipeline/demo-app@sha256:{DIGEST}"
+    )
+
+    result = subprocess.run(
+        ["bash", str(SCRIPT), VALID_OWNER.upper(), image],
+        check=False,
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+
+    assert result.returncode == 0, result.stderr
+    calls = captured.read_text(encoding="utf-8")
+    assert (
+        "https://github.com/pawarharsh05/secure-supply-chain-pipeline/"
+        ".github/workflows/ci.yml@refs/heads/main"
+    ) in calls
+    assert image in calls
