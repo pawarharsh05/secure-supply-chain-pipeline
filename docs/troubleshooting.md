@@ -112,3 +112,18 @@ client report with the corresponding structured request log. The application log
 HTTP method, status code, request ID, and request duration; it deliberately does not log query
 strings, which may contain credentials or other sensitive values. Do not add authorization
 headers, cookies, tokens, or full query strings to application logs when extending the service.
+
+## Admission demo input validation
+
+The demo script validates both arguments before invoking Docker or kubectl. The owner must be a
+valid GitHub username, and the signed image must use the expected GHCR repository path with a
+64-character SHA-256 digest. Use the repository owner in the first argument and the exact immutable
+digest printed by the release workflow in the second argument:
+
+```bash
+scripts/demo.sh <github-owner> ghcr.io/<github-owner>/secure-supply-chain-pipeline/demo-app@sha256:<digest>
+```
+
+GitHub owner names are case-insensitive; the helper normalizes the owner to lowercase when
+constructing GHCR references. A mutable tag such as `:latest`, a digest from another repository,
+or a malformed digest is rejected before any cluster operation.
