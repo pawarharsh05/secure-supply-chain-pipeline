@@ -65,7 +65,7 @@ def test_script_normalizes_case_insensitive_owner_for_ghcr_and_cosign(tmp_path):
     captured = tmp_path / "cosign-args"
     cosign = bin_dir / "cosign"
     cosign.write_text(
-        "#!/usr/bin/env bash\\n"
+        "#!/usr/bin/env bash\n"
         "printf '%s\\\\n' \"$*\" >> \"\${COSIGN_CAPTURE}\"\\n",
         encoding="utf-8",
     )
